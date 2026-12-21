@@ -2187,3 +2187,10 @@ commands = []
 id = "antigen"
 name = "Antigen"
 commands = []
+
+[[incumbent]]
+id = "appgroup"
+name = "AppGroup"
+maker = "IanDiv"
+os = ["windows"]
+apps = ["AppGroup"]
