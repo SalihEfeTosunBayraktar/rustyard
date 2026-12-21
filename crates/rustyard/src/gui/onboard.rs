@@ -2,7 +2,7 @@
 //! have a Rust version, lets the user pick, installs them and shows what
 //! changed. Every step can be skipped, and it can be run again later.
 
-use super::apps::{clip, grid, seed};
+use super::apps::{clip, description, grid, seed};
 use super::progress::sweep;
 use super::*;
 use iced::widget::{center, column, progress_bar};
@@ -90,7 +90,7 @@ fn row_time(rows: usize) -> f32 {
 }
 const SCAN_ROWS: usize = 7;
 const BAND_HEIGHT: f32 = 117.0;
-const CARD_HEIGHT: f32 = 158.0;
+const CARD_HEIGHT: f32 = 172.0;
 
 fn ease(x: f32) -> f32 {
     1.0 - (1.0 - x.clamp(0.0, 1.0)).powi(3)
@@ -393,7 +393,7 @@ impl Rustyard {
                 )
                 .height(46)
                 .padding([0, 22])
-                .style(style::round(style::secondary))
+                .style(style::secondary)
                 .on_press(Message::Onboard(Act::Skip)),
                 button(
                     text("Start")
@@ -404,7 +404,7 @@ impl Rustyard {
                 )
                 .height(46)
                 .padding([0, 34])
-                .style(style::round(style::primary))
+                .style(style::primary)
                 .on_press(Message::Onboard(Act::Start)),
             ]
             .spacing(12)
@@ -490,7 +490,7 @@ impl Rustyard {
                     let sweep_strength = 0.06 + 0.9 * (1.0 - rise(age, 0.0, 0.8));
                     container(stack![
                         container(content).padding([12, 16]),
-                        pixels::dissolve(Ink::Orange, seed(app.id()))
+                        pixels::dissolve(Ink::for_category(app.manifest.category.as_deref()), seed(app.id()))
                             .corner(12.0)
                             .on_paper()
                             .strength(sweep_strength),
@@ -547,7 +547,7 @@ impl Rustyard {
                 )
                 .height(46)
                 .padding([0, 26])
-                .style(style::round(style::primary))
+                .style(style::primary)
                 .on_press(Message::Onboard(Act::Finish)),
             ]
             .spacing(18)
@@ -594,7 +594,7 @@ impl Rustyard {
                         faint(clip(&format!("for {old}"), 34)).size(13).font(style::MONO),
                     ]
                     .spacing(2),
-                    muted(clip(app.description(), 78)).size(13),
+                    container(description(app.description(), 13.0, text::LineHeight::default())).height(34),
                 ]
                 .spacing(10),
             )
@@ -648,7 +648,7 @@ impl Rustyard {
         )
         .height(46)
         .padding([0, 26])
-        .style(style::round(style::primary))
+        .style(style::primary)
         .on_press_maybe((n > 0).then_some(Message::Onboard(Act::Go)));
         let foot = row![
             faint("The old programs stay installed. Every swap can be undone in My apps.")
@@ -663,7 +663,7 @@ impl Rustyard {
             )
             .height(46)
             .padding([0, 22])
-            .style(style::round(style::secondary))
+            .style(style::secondary)
             .on_press(Message::Onboard(Act::Skip)),
             go,
         ]
@@ -671,7 +671,7 @@ impl Rustyard {
         .align_y(Alignment::Center);
         column![
             column![title, lead].spacing(6),
-            scrollable(container(groups).padding(iced::Padding {
+            scrolled(container(groups).padding(iced::Padding {
                 right: 16.0,
                 ..iced::Padding::ZERO
             }))
@@ -742,7 +742,7 @@ impl Rustyard {
             rows = rows.push(
                 container(stack![
                     container(line).padding([12, 16]),
-                    pixels::dissolve(Ink::Orange, seed(id))
+                    pixels::dissolve(Ink::for_category(app.manifest.category.as_deref()), seed(id))
                         .corner(12.0)
                         .on_paper()
                         .strength(strength)
@@ -760,7 +760,7 @@ impl Rustyard {
                 muted("Downloading, checking and swapping in. You can keep working meanwhile.").size(15),
             ]
             .spacing(6),
-            scrollable(rows).height(Length::Fixed(420.0)),
+            scrolled(rows).height(Length::Fixed(420.0)),
         ]
         .spacing(20)
         .into()
@@ -870,7 +870,7 @@ impl Rustyard {
             )
             .height(46)
             .padding([0, 28])
-            .style(style::round(style::primary))
+            .style(style::primary)
             .on_press(Message::Onboard(Act::Finish))
             .into()
         } else {

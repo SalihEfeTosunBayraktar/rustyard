@@ -199,9 +199,11 @@ impl Rustyard {
                 blocked,
             } => {
                 let replacing = choices.as_ref().is_some_and(|c| !c.all_alongside());
+                let adopting = plans.iter().all(Plan::adopts);
                 let verb = match (update, replacing) {
                     (true, _) => "Update",
                     (_, true) => "Replace",
+                    _ if adopting => "Manage with Rustyard",
                     _ => "Install",
                 };
                 let title = match (plans.as_slice(), choices) {
@@ -209,6 +211,8 @@ impl Rustyard {
                         format!("Replace {} with {}?", c.taken(0).join(", "), p.name)
                     }
                     (_, Some(_)) if replacing => format!("Replace {} tools?", plans.len()),
+                    ([p], _) if adopting => format!("Let Rustyard manage {}?", p.name),
+                    _ if adopting => format!("Let Rustyard manage {} apps?", plans.len()),
                     ([p], _) => format!("{verb} {}?", version::titled(&p.name, &p.version)),
                     _ => format!("{verb} {} apps?", plans.len()),
                 };
@@ -267,7 +271,7 @@ impl Rustyard {
                         }
                     }
                     for n in &p.notes {
-                        extra.push(muted(n.clone()).size(12).into());
+                        extra.push(muted(dates::in_text(n)).size(12).into());
                     }
                     if p.elevated {
                         extra.push(
@@ -287,7 +291,7 @@ impl Rustyard {
                 }
                 // Many at once must not push the buttons out of the window.
                 col = col.push(if plans.len() > 3 {
-                    container(scrollable(list).spacing(style::SCROLLBAR_GAP).width(FILL)).max_height(320)
+                    container(scrolled(list).spacing(style::SCROLLBAR_GAP).width(FILL)).max_height(320)
                 } else {
                     container(list)
                 });
@@ -298,7 +302,7 @@ impl Rustyard {
                     col = col.push(self.replace_footer(blocked));
                 }
                 // A package manager puts programs in its own folder.
-                let ours = choices.is_some() || plans.iter().any(|p| p.command().is_none());
+                let ours = choices.is_some() || plans.iter().any(|p| matches!(p.action, Action::Download { .. }));
                 if ours && !pathenv::bin_on_path(&self.paths) {
                     col = col.push(
                         checkbox(*add_path)
